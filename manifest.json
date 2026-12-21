@@ -1,12 +1,11 @@
 {
   "name": "SAFE România",
-  "short_name": "SAFE RO",
-  "description": "Informare și pregătire pentru siguranța populației.",
+  "short_name": "SAFE România",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "background_color": "#071426",
-  "theme_color": "#071426",
+  "background_color": "#080d16",
+  "theme_color": "#080d16",
+  "description": "Informații publice de siguranță, hartă și ghiduri utile.",
   "icons": [
     {
       "src": "./icon.svg",

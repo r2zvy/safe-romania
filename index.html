@@ -1,53 +1,221 @@
 <!doctype html>
 <html lang="ro">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071426"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="SAFE România — informare și pregătire pentru siguranța populației.">
-<title>SAFE România</title><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<meta name="description" content="SAFE România — informații publice de siguranță, hartă și ghiduri utile.">
+<title>SAFE România</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="preconnect" href="https://a.basemaps.cartocdn.com">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#071426;--p:#10243b;--p2:#142d49;--line:#29445f;--txt:#eef5ff;--muted:#a9bad0;--blue:#48a2ff;--cyan:#62d4e5;--green:#51d5a2;--amber:#ffc66d;--red:#ff6b78}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 400px at 50% -150px,#1b4167,var(--bg) 75%);color:var(--txt);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{position:sticky;top:0;z-index:5;background:#071426ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:15px} .top{max-width:950px;margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;gap:10px;align-items:center}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#278bff,#63d8e6);display:grid;place-items:center;color:#061629;font-size:23px;font-weight:900}h1{font-size:19px;margin:0}.sub,.muted{color:var(--muted)}.sub{font-size:11px}.badge{font-size:10px;border:1px solid #315779;background:#102e49;border-radius:99px;padding:6px 9px;color:#b5ddff}main{max-width:950px;margin:auto;padding:16px 13px 95px}.hero,.card{background:linear-gradient(145deg,#102943,#0b1c30);border:1px solid var(--line);border-radius:19px;padding:17px;margin-bottom:13px}.hero{background:linear-gradient(130deg,#12395e,#0b1c30 80%)}.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--cyan);font-weight:800}.hero h2{font-size:25px;line-height:1.2;margin:7px 0}.hero p{color:#c1d0e2}.btn{border:1px solid #3b5d7b;background:#173958;color:white;padding:10px 13px;border-radius:11px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.primary{background:linear-gradient(100deg,#258bff,#38b9d1);border:0;color:#041426}.red{background:#48212c;border-color:#783c49}.actions{display:flex;gap:8px;flex-wrap:wrap}.tabs{display:flex;gap:6px;overflow:auto;padding:4px 0 13px}.tab{white-space:nowrap;border:1px solid var(--line);background:#0d2035;color:#c3d1e2;padding:8px 12px;border-radius:99px}.tab.active{background:#1b5b91;color:white}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card h3{margin:0 0 8px;font-size:16px}.small{font-size:12px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.item{padding:11px 0;border-bottom:1px solid #294158}.item:last-child{border:0}.item a{color:#a7d6ff;text-decoration:none}.warning{padding:12px;border:1px solid #795b30;background:#322719;border-radius:13px;color:#ffe1b3;font-size:13px}.urgent{padding:12px;border:1px solid #793744;background:#321923;border-radius:13px;color:#ffdde1}.field{width:100%;padding:11px;border:1px solid #35516d;border-radius:10px;background:#08182a;color:white;font:inherit}.check{display:flex;align-items:center;gap:8px;margin:8px 0}.check input{width:18px;height:18px}#map{height:360px;border-radius:13px;background:#dce7ef}.bottom{position:fixed;bottom:0;left:0;right:0;background:#071426ed;border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:8}.bottomin{width:min(720px,100%);display:flex;justify-content:space-around}.nav{border:0;background:none;color:#9eb0c6;font-size:10px;padding:5px;border-radius:10px}.nav span{display:block;font-size:18px}.nav.active{color:#70caff;background:#15324f}footer{text-align:center;color:#8397ad;font-size:11px;padding:15px 15px 25px;border-top:1px solid var(--line)}@media(max-width:650px){.grid{grid-template-columns:1fr}.badge{max-width:125px;text-align:center}.hero h2{font-size:22px}}
-</style></head>
+:root{--bg:#080d16;--panel:#101927;--panel2:#142033;--line:rgba(160,184,218,.13);--text:#edf4ff;--muted:#91a2ba;--blue:#58a6ff;--cyan:#5de0dc;--green:#67d6a0;--amber:#f3bd63;--red:#ff6b78;--r:22px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{padding-bottom:calc(82px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 80% -10%,#142844 0,transparent 42%),var(--bg)}
+button,a{font:inherit}button{color:inherit;border:0;cursor:pointer}.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px 0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:15px 2px 17px}.brand{display:flex;gap:11px;align-items:center}.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#2c8bff,#4ed8d2);display:grid;place-items:center;box-shadow:0 8px 26px #238bff35}.logo svg{width:23px}.brand b{font-size:17px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px;letter-spacing:1.5px}.status{border:1px solid #67d6a033;background:#67d6a012;color:var(--green);border-radius:99px;padding:8px 11px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px}.dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.view{display:none}.view.active{display:block}.welcome{padding:9px 2px 16px}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}.welcome h1{font-size:27px;line-height:1.15;margin:7px 0 7px;letter-spacing:-.7px}.welcome p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.hero{border:1px solid var(--line);border-radius:26px;padding:18px;background:linear-gradient(135deg,#14263d,#101a2a 65%);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-65px;top:-85px;background:#3b9cff1c;filter:blur(3px)}.hero-head{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}.hero-head strong{font-size:14px}.live{font-size:10px;color:var(--green);display:flex;gap:6px;align-items:center}.hero p{color:#aabbd1;font-size:12px;line-height:1.5;max-width:330px;margin:12px 0 15px;position:relative;z-index:1}.hero-actions{display:flex;gap:9px;position:relative;z-index:1}.btn{border-radius:13px;padding:11px 14px;font-size:12px;font-weight:700;background:#58a6ff;color:#06111e}.btn.secondary{background:#ffffff0b;border:1px solid #ffffff16;color:#dce9fa}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 11px}.section-title h2{font-size:15px;margin:0}.section-title span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{background:linear-gradient(145deg,#121e2e,#0e1724);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;min-height:112px}.tile .ico{width:34px;height:34px;border-radius:12px;background:#58a6ff18;color:var(--blue);display:grid;place-items:center;font-size:17px;margin-bottom:12px}.tile b{font-size:12px;display:block}.tile small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.4}
+.notice{margin-top:15px;border:1px solid #f3bd6330;background:#f3bd630c;border-radius:16px;padding:13px;color:#d9c39d;font-size:11px;line-height:1.5}.notice b{color:#f3c779}
+.map-wrap{margin:0 -16px;position:relative;height:min(67vh,680px);min-height:460px;background:#0b1420;overflow:hidden}.map-top{position:absolute;z-index:500;left:15px;right:15px;top:14px;display:flex;gap:9px}.search{flex:1;background:#0d1725eF;border:1px solid #ffffff1a;border-radius:15px;padding:0 13px;color:#fff;height:46px;outline:none;backdrop-filter:blur(18px);font-size:13px}.map-btn{width:46px;height:46px;border-radius:15px;background:#0d1725eF;border:1px solid #ffffff1a;display:grid;place-items:center;font-size:18px;backdrop-filter:blur(18px)}
+#map{height:100%;width:100%;background:#101a28}.leaflet-container{font:inherit}.leaflet-control-attribution{background:#09111dcc!important;color:#8294aa!important;font-size:9px!important}.leaflet-control-attribution a{color:#8abfff!important}.leaflet-control-zoom{border:1px solid #ffffff18!important;border-radius:12px!important;overflow:hidden;box-shadow:0 8px 24px #0005!important}.leaflet-control-zoom a{background:#0d1725eF!important;color:#eaf3ff!important;border:0!important}.map-bottom{position:absolute;z-index:500;left:14px;right:14px;bottom:15px;background:#0c1625eF;border:1px solid #ffffff1b;border-radius:20px;padding:14px;backdrop-filter:blur(20px);box-shadow:0 12px 36px #0007}.map-bottom .row{display:flex;justify-content:space-between;align-items:center}.map-bottom b{font-size:13px}.map-bottom small{font-size:10px;color:var(--muted)}.map-pills{display:flex;gap:7px;margin-top:11px;overflow-x:auto}.pill{white-space:nowrap;border:1px solid #ffffff17;background:#ffffff09;color:#b9c9dc;padding:8px 10px;border-radius:99px;font-size:10px}.pill.on{background:#58a6ff20;border-color:#58a6ff55;color:#8dc4ff}
+.feed-card,.guide-card{background:linear-gradient(145deg,#121e2e,#0e1724);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:10px}.feed-card .tag{font-size:9px;letter-spacing:1px;color:var(--cyan);font-weight:800}.feed-card h3,.guide-card h3{font-size:14px;margin:8px 0 6px}.feed-card p,.guide-card p{font-size:11px;line-height:1.55;color:var(--muted);margin:0}.feed-card a{display:inline-block;margin-top:11px;color:#83bbff;font-size:11px;text-decoration:none;font-weight:700}
+.guide-card{display:flex;gap:12px}.guide-card .ico{font-size:20px}.guide-card h3{margin-top:1px}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:15px 2px;border-bottom:1px solid var(--line);font-size:13px}.settings-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.switch{accent-color:#58a6ff;width:19px;height:19px}
+.bottom-nav{position:fixed;z-index:1000;bottom:0;left:0;right:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#0a111eeF;border-top:1px solid #ffffff12;backdrop-filter:blur(22px);display:flex;justify-content:center}.nav-inner{width:min(100%,520px);display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.nav-item{background:none;color:#71839b;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;font-size:9px}.nav-item .ni{font-size:18px}.nav-item.active{color:#78baff}.nav-item.active .ni{filter:drop-shadow(0 0 8px #58a6ff80)}
+.empty{border:1px dashed #ffffff22;border-radius:16px;padding:18px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5}
+.footer-note{font-size:10px;color:#71839b;line-height:1.5;margin:18px 2px}
+
+.alert-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.alert-tabs::-webkit-scrollbar{display:none}
+.alert-tab{white-space:nowrap;border:1px solid #ffffff17;background:#ffffff08;color:#aebfd3;border-radius:99px;padding:9px 12px;font-size:10px;font-weight:700}
+.alert-tab.active{background:#58a6ff20;border-color:#58a6ff60;color:#8dc4ff}
+.alert-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.alert-stat{background:#111d2c;border:1px solid var(--line);border-radius:15px;padding:12px 10px}.alert-stat b{display:block;font-size:20px}.alert-stat small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.alert-item{background:linear-gradient(145deg,#142033,#0e1724);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:10px}
+.alert-item .alert-meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.alert-badge{font-size:9px;font-weight:800;letter-spacing:.8px;padding:6px 8px;border-radius:99px;background:#58a6ff1b;color:#8dc4ff}
+.alert-badge.urgent{background:#ff6b781b;color:#ff8791}.alert-badge.warning{background:#f3bd631b;color:#f3c779}.alert-badge.info{background:#58a6ff1b;color:#8dc4ff}
+.alert-item h3{font-size:14px;margin:11px 0 6px}.alert-item p{font-size:11px;line-height:1.55;color:var(--muted);margin:0}
+.alert-item .alert-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:9px;color:#8294aa}
+.alert-item a{color:#8dc4ff;text-decoration:none}
+.alert-empty{border:1px dashed #ffffff25;border-radius:18px;padding:24px 16px;text-align:center;margin:10px 0 14px}
+.alert-empty .big{font-size:28px;margin-bottom:10px}.alert-empty b{font-size:13px}.alert-empty p{font-size:11px;line-height:1.55;color:var(--muted);max-width:290px;margin:8px auto 0}
+.alert-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.alert-source{background:#111d2c;border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--text);text-decoration:none;font-size:11px}
+.alert-source small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+
+@media(min-width:650px){.map-wrap{margin:0;border-radius:24px;border:1px solid var(--line);height:620px}.app{padding-left:22px;padding-right:22px}.map-wrap{margin:0 -2px}}
+</style>
+</head>
 <body>
-<header><div class="top"><div class="brand"><div class="logo">S</div><div><h1>SAFE România</h1><div class="sub">Informare • prevenție • pregătire</div></div></div><div class="badge">Proiect independent</div></div></header>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#061421" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div><div><b>SAFE România</b><small>INFORMAȚII PENTRU SIGURANȚĂ</small></div></div>
+ <div class="status"><i class="dot"></i> SURSE OFICIALE</div>
+</header>
+
 <main>
 <section id="home" class="view active">
-<div class="hero"><div class="eyebrow">INFORMARE PENTRU TOATĂ ROMÂNIA</div><h2>Fii informat. Rămâi pregătit.</h2><p>Avertizări, comunicate oficiale și recomandări de siguranță, într-un singur loc.</p><div class="actions"><button class="btn primary" onclick="go('news')">Noutăți</button><button class="btn" onclick="go('mapview')">Hartă</button><a class="btn red" href="tel:112">112</a></div></div>
-<div class="grid">
-<div class="card"><h3>🚨 Avertismente urgente</h3><p class="muted small">Afișăm aici doar alerte introduse din surse verificabile. Pentru RO-ALERT, urmează mesajul primit direct pe telefon.</p><button class="btn" onclick="go('archive')">Detalii RO-ALERT</button></div>
-<div class="card"><h3>🛡️ Siguranța națională</h3><p class="muted small">Comunicate MApN, DSU, IGSU și DNSC. Separăm confirmările oficiale de știri și comentarii.</p><button class="btn" onclick="go('news')">Vezi sursele</button></div>
-<div class="card"><h3>🔔 Notificări</h3><p class="muted small">Activează permisiunea și trimite o notificare de test. Alertele automate reale necesită un server conectat la surse de date.</p><button class="btn primary" onclick="enablePush()">Activează notificările</button><div id="notif" class="muted small" style="margin-top:8px"></div></div>
-<div class="card"><h3>📍 Acoperire</h3><p class="muted small">Setarea implicită urmărește toate județele României, nu doar o singură zonă.</p><span class="badge">Toate județele</span></div>
-</div></section>
-<section id="news" class="view"><h2>Știri și comunicate</h2><div class="warning">Această versiune deschide sursele instituționale, dar nu preia automat fiecare articol. Nu considera lipsa unei notificări drept dovadă că nu există o alertă.</div><div class="card">
-<div class="item"><b>MApN — Ministerul Apărării Naționale</b><br><a href="https://www.mapn.ro/" target="_blank">Comunicate oficiale ↗</a></div>
-<div class="item"><b>DSU — Departamentul pentru Situații de Urgență</b><br><a href="https://www.dsu.mai.gov.ro/" target="_blank">Informări ↗</a></div>
-<div class="item"><b>IGSU</b><br><a href="https://www.igsu.ro/" target="_blank">Avertizări și recomandări ↗</a></div>
-<div class="item"><b>ANM</b><br><a href="https://www.meteoromania.ro/" target="_blank">Avertizări meteo ↗</a></div>
-<div class="item"><b>DNSC</b><br><a href="https://dnsc.ro/" target="_blank">Alerte cibernetice ↗</a></div>
-<div class="item"><b>RO-ALERT</b><br><a href="https://www.ro-alert.ro/" target="_blank">Informații oficiale ↗</a></div>
-</div></section>
-<section id="mapview" class="view"><h2>Hartă România</h2><div class="card"><div class="row"><input id="place" class="field" placeholder="Caută localitate, ex. Deva"><button class="btn primary" onclick="findPlace()">Caută</button></div><div id="map" style="margin-top:10px"></div><p class="muted small">Hartă orientativă OpenStreetMap. Nu afișează adăposturi neverificate. Pentru puncte oficiale de adăpostire, verifică autoritățile locale/IGSU.</p></div></section>
-<section id="guide" class="view"><h2>Ghid de pregătire</h2><div class="card">
-<div class="item"><b>RO-ALERT</b><p class="muted small">Citește integral mesajul, verifică zona vizată și respectă instrucțiunile. SAFE România nu poate intercepta mesajele Cell Broadcast.</p></div>
-<div class="item"><b>Întreruperea curentului</b><p class="muted small">Păstrează telefonul încărcat când poți, folosește o lanternă și evită improvizațiile electrice sau sursele de ardere în interior.</p></div>
-<div class="item"><b>Vreme severă</b><p class="muted small">Urmărește ANM și recomandările DSU/IGSU. Evită zonele inundate și deplasările inutile în zone afectate.</p></div>
-<div class="item"><b>Securitate cibernetică</b><p class="muted small">Nu divulga parole sau coduri, nu deschide linkuri suspecte și verifică recomandările DNSC.</p></div>
-<div class="item"><b>Pregătire familială</b><p class="muted small">Ține la îndemână contacte importante, documente esențiale, lanternă și medicamentele prescrise.</p></div>
-</div></section>
-<section id="archive" class="view"><h2>Arhivă RO-ALERT</h2><div class="card"><p class="muted">Nu există aici o arhivă completă oficială. Mesajele RO-ALERT sunt transmise direct către telefoanele din zonele vizate. O aplicație web nu poate citi istoricul mesajelor primite de telefon.</p><p class="muted">Nu introducem alerte istorice neverificate și nu confundăm știrile cu mesajele RO-ALERT. Arhiva va putea conține numai copii publice verificabile, cu dată, zonă și sursă.</p><a href="https://www.ro-alert.ro/" target="_blank" class="btn">Site RO-ALERT ↗</a></div></section>
-<section id="settings" class="view"><h2>Setări notificări</h2><div class="card"><h3>Acoperire</h3><p class="muted small">Setare implicită: toate județele României.</p><label class="check"><input type="checkbox" checked disabled> Toate județele (activ implicit)</label><h3 style="margin-top:18px">Categorii urmărite</h3><label class="check"><input type="checkbox" checked> Avertismente pentru populație</label><label class="check"><input type="checkbox" checked> Comunicate MApN și siguranță națională</label><label class="check"><input type="checkbox" checked> Situații de urgență DSU / IGSU</label><label class="check"><input type="checkbox" checked> Avertizări meteo ANM</label><label class="check"><input type="checkbox" checked> Alerte de securitate cibernetică DNSC</label><p class="muted small">Aceste preferințe sunt demonstrative în versiunea statică; sincronizarea și trimiterea automată necesită backend.</p><button class="btn primary" onclick="testNotification()">Trimite notificare de test</button><div id="testmsg" class="muted small"></div></div></section>
-<section id="sources" class="view"><h2>Surse și transparență</h2><div class="card"><p class="muted small">SAFE România este un proiect independent, neafiliat instituțiilor statului. Nu este un sistem oficial de alertare și nu înlocuiește RO-ALERT, 112 sau instrucțiunile autorităților.</p><div class="item"><a href="https://www.mapn.ro/" target="_blank">MApN ↗</a></div><div class="item"><a href="https://www.dsu.mai.gov.ro/" target="_blank">DSU ↗</a></div><div class="item"><a href="https://www.igsu.ro/" target="_blank">IGSU ↗</a></div><div class="item"><a href="https://www.meteoromania.ro/" target="_blank">ANM ↗</a></div><div class="item"><a href="https://dnsc.ro/" target="_blank">DNSC ↗</a></div><div class="item"><a href="https://www.ro-alert.ro/" target="_blank">RO-ALERT ↗</a></div><div class="item"><a href="https://www.sts.ro/" target="_blank">STS ↗</a></div></div></section>
+ <div class="welcome"><div class="eyebrow">Rămâi informat</div><h1>Siguranță prin<br>informație.</h1><p>Un punct de acces rapid la harta României, surse oficiale și ghiduri utile.</p></div>
+ <div class="hero"><div class="hero-head"><strong>Monitorizare informativă</strong><span class="live"><i class="dot"></i> PORTAL ACTIV</span></div><p>Consultă comunicările instituțiilor competente. Aplicația nu emite alerte oficiale și nu înlocuiește RO-ALERT sau serviciul 112.</p><div class="hero-actions"><button class="btn" data-go="alerts">Deschide centrul de alerte</button><button class="btn secondary" data-go="mapview">Deschide harta</button></div></div>
+ <div class="section-title"><h2>Acces rapid</h2><span>SAFE TOOLS</span></div>
+ <div class="grid">
+  <button class="tile" data-go="mapview"><div class="ico">⌖</div><b>Harta României</b><small>Explorează orașe și zone geografice</small></button>
+  <button class="tile" data-go="alerts"><div class="ico">◉</div><b>Centru de alerte</b><small>RO-ALERT, siguranță, meteo și cyber</small></button>
+  <button class="tile" data-go="guide"><div class="ico">✚</div><b>Ghid de siguranță</b><small>Recomandări pentru situații uzuale</small></button>
+  <button class="tile" data-go="settings"><div class="ico">⚙</div><b>Setări</b><small>Preferințe și notificări locale</small></button>
+ </div>
+ <div class="notice"><b>Important:</b> SAFE România este un proiect independent. Pentru avertizări urgente urmărește RO-ALERT și instrucțiunile autorităților. Într-o urgență, sună la 112.</div>
+</section>
+
+<section id="mapview" class="view">
+ <div class="section-title" style="margin-top:4px"><h2>Harta României</h2><span>LIVE MAP</span></div>
+ <div class="map-wrap">
+  <div class="map-top"><input id="placeSearch" class="search" placeholder="Caută oraș sau localitate…" aria-label="Caută localitate"><button id="searchBtn" class="map-btn" aria-label="Caută">⌕</button><button id="locateBtn" class="map-btn" aria-label="Locația mea">◎</button></div>
+  <div id="map" role="application" aria-label="Hartă interactivă a României"></div>
+  <div class="map-bottom"><div class="row"><b>România · Hartă interactivă</b><small id="mapStatus">Hartă geografică</small></div><div class="map-pills"><button class="pill on" data-layer="dark">Dark</button><button class="pill" data-layer="light">Light</button><button class="pill" id="centerRo">România</button><button class="pill" id="centerDeva">Deva</button></div></div>
+ </div>
+ <p class="footer-note">Harta folosește date OpenStreetMap și stiluri CARTO. Poziția ta este accesată numai dacă apeși butonul de localizare și acorzi permisiunea. Nu sunt afișate incidente neverificate.</p>
+</section>
+
+
+<section id="alerts" class="view">
+ <div class="welcome"><div class="eyebrow">SAFE ALERT CENTER</div><h1>Centru de alerte</h1><p>Informări organizate pe categorii, afișate direct în aplicație și asociate cu sursa emitentă.</p></div>
+ <div class="alert-summary">
+  <div class="alert-stat"><b id="countUrgent">0</b><small>RO-ALERT verificate</small></div>
+  <div class="alert-stat"><b id="countSafety">0</b><small>Siguranță națională</small></div>
+  <div class="alert-stat"><b id="countAll">0</b><small>Total informări</small></div>
+ </div>
+ <div class="alert-tabs" role="tablist" aria-label="Categorii alerte">
+  <button class="alert-tab active" data-filter="all">Toate</button>
+  <button class="alert-tab" data-filter="ro-alert">RO-ALERT</button>
+  <button class="alert-tab" data-filter="security">Siguranță</button>
+  <button class="alert-tab" data-filter="weather">Meteo</button>
+  <button class="alert-tab" data-filter="cyber">Cyber</button>
+  <button class="alert-tab" data-filter="archive">Arhivă</button>
+ </div>
+ <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin:2px 1px 10px"><b style="font-size:13px" id="alertsHeading">Informări recente</b><button class="pill" id="refreshAlerts">↻ Actualizează</button></div>
+ <div id="alertsFeed" aria-live="polite">
+  <div class="alert-empty"><div class="big">◌</div><b>Se încarcă informările…</b><p>Verificăm registrul de informări configurat pentru aplicație.</p></div>
+ </div>
+ <div class="section-title"><h2>Instituții emitente</h2><span>SURSE OFICIALE</span></div>
+ <div class="alert-source-grid">
+  <a class="alert-source" href="https://www.ro-alert.ro/" target="_blank" rel="noopener">RO-ALERT<small>Sistem oficial de avertizare</small></a>
+  <a class="alert-source" href="https://www.mapn.ro/cpresa/" target="_blank" rel="noopener">MApN<small>Apărare națională</small></a>
+  <a class="alert-source" href="https://www.dsu.mai.gov.ro/" target="_blank" rel="noopener">DSU / IGSU<small>Situații de urgență</small></a>
+  <a class="alert-source" href="https://www.meteoromania.ro/avertizari/" target="_blank" rel="noopener">ANM<small>Avertizări meteorologice</small></a>
+  <a class="alert-source" href="https://dnsc.ro/" target="_blank" rel="noopener">DNSC<small>Securitate cibernetică</small></a>
+ </div>
+ <div class="notice"><b>Transparență:</b> mesajele RO-ALERT sunt transmise oficial prin Cell Broadcast. Aplicația nu poate intercepta mesajele primite de telefon. În acest centru apar numai înregistrări publice verificate introduse în registrul SAFE România; lipsa unei înregistrări nu înseamnă că nu există o alertă oficială activă.</div>
+</section>
+
+<section id="news" class="view">
+ <div class="welcome"><div class="eyebrow">Informare publică</div><h1>Noutăți & surse</h1><p>Accesează direct canalele instituțiilor. Verifică data și comunicatul original înainte de a distribui informații.</p></div>
+ <div class="feed-card"><div class="tag">APĂRARE NAȚIONALĂ</div><h3>Ministerul Apărării Naționale</h3><p>Comunicate, informări și precizări oficiale ale MApN.</p><a href="https://www.mapn.ro/cpresa/" target="_blank" rel="noopener">Deschide comunicatele MApN ↗</a></div>
+ <div class="feed-card"><div class="tag">SITUAȚII DE URGENȚĂ</div><h3>Departamentul pentru Situații de Urgență</h3><p>Informări și recomandări privind situațiile de urgență.</p><a href="https://www.dsu.mai.gov.ro/" target="_blank" rel="noopener">Deschide DSU ↗</a></div>
+ <div class="feed-card"><div class="tag">PROTECȚIE CIVILĂ</div><h3>Inspectoratul General pentru Situații de Urgență</h3><p>Avertizări, campanii și recomandări pentru populație.</p><a href="https://www.igsu.ro/" target="_blank" rel="noopener">Deschide IGSU ↗</a></div>
+ <div class="feed-card"><div class="tag">METEOROLOGIE</div><h3>Administrația Națională de Meteorologie</h3><p>Prognoze și avertizări meteorologice oficiale.</p><a href="https://www.meteoromania.ro/avertizari/" target="_blank" rel="noopener">Vezi avertizările ANM ↗</a></div>
+ <div class="feed-card"><div class="tag">SECURITATE CIBERNETICĂ</div><h3>Directoratul Național de Securitate Cibernetică</h3><p>Alerte și recomandări privind amenințările cibernetice.</p><a href="https://dnsc.ro/" target="_blank" rel="noopener">Deschide DNSC ↗</a></div>
+ <div class="feed-card"><div class="tag">ALERTE PENTRU POPULAȚIE</div><h3>RO-ALERT</h3><p>Mesajele de avertizare sunt transmise de autorități direct pe telefoanele compatibile.</p><a href="https://www.ro-alert.ro/" target="_blank" rel="noopener">Informații RO-ALERT ↗</a></div>
+ <div class="notice">Această versiune oferă legături către surse. Nu preia automat fluxuri de știri și nu confirmă în timp real incidente.</div>
+</section>
+
+<section id="guide" class="view">
+ <div class="welcome"><div class="eyebrow">Pregătire practică</div><h1>Ghid de siguranță</h1><p>Recomandări generale. În orice situație, urmează instrucțiunile autorităților.</p></div>
+ <article class="guide-card"><div class="ico">📢</div><div><h3>Primești un mesaj RO-ALERT</h3><p>Citește integral mesajul, verifică zona vizată și respectă instrucțiunile. Nu distribui capturi sau zvonuri fără verificare.</p></div></article>
+ <article class="guide-card"><div class="ico">⛈️</div><div><h3>Vreme severă</h3><p>Urmărește avertizările ANM și recomandările DSU. Evită deplasările inutile în condiții periculoase și stai departe de zonele inundabile.</p></div></article>
+ <article class="guide-card"><div class="ico">🔌</div><div><h3>Pană de curent</h3><p>Păstrează telefonul încărcat când este posibil, folosește o lanternă și verifică informațiile distribuitorului de energie. Nu folosi generatoare în spații închise.</p></div></article>
+ <article class="guide-card"><div class="ico">🔐</div><div><h3>Securitate cibernetică</h3><p>Nu deschide linkuri suspecte, nu divulga parole sau coduri de autentificare și verifică mesajele prin canalele oficiale.</p></div></article>
+ <article class="guide-card"><div class="ico">☎️</div><div><h3>Urgență</h3><p>Dacă există un pericol imediat pentru viață, sănătate sau bunuri, sună la 112 și comunică operatorului informațiile solicitate.</p></div></article>
+</section>
+
+<section id="settings" class="view">
+ <div class="welcome"><div class="eyebrow">Preferințe</div><h1>Setări</h1><p>Controlează preferințele locale ale aplicației.</p></div>
+ <div class="settings-row"><div><b>Notificări de test</b><small>Verifică dacă browserul permite notificări.</small></div><button class="btn" id="testNotif">Testează</button></div>
+ <div class="settings-row"><div><b>Notificări activate în browser</b><small id="notifState">Verifică permisiunea dispozitivului.</small></div><span id="notifIcon">◌</span></div>
+ <div class="settings-row"><div><b>Versiune</b><small>SAFE România · 2.0</small></div><span style="color:var(--green);font-size:11px">PWA</span></div>
+ <div class="notice">Notificările de test nu sunt alerte reale. Pentru notificări automate cu informații oficiale este necesar un server separat, configurat și găzduit permanent.</div>
+</section>
 </main>
-<nav class="bottom"><div class="bottomin"><button class="nav active" data-id="home" onclick="go('home')"><span>⌂</span>Acasă</button><button class="nav" data-id="news" onclick="go('news')"><span>▤</span>Noutăți</button><button class="nav" data-id="mapview" onclick="go('mapview')"><span>⌖</span>Hartă</button><button class="nav" data-id="guide" onclick="go('guide')"><span>＋</span>Ghid</button><button class="nav" data-id="archive" onclick="go('archive')"><span>◷</span>Arhivă</button><button class="nav" data-id="settings" onclick="go('settings')"><span>⚙</span>Setări</button></div></nav>
-<footer>SAFE România • Platformă informativă independentă. Pentru urgențe reale, sună la 112. Nu te baza exclusiv pe această aplicație pentru avertizări.</footer>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
-let map, pin;
-function go(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.id===id));window.scrollTo(0,0);if(id==='mapview')setTimeout(initMap,100)}
-function initMap(){if(map){map.invalidateSize();return}if(!window.L){document.getElementById('map').textContent='Harta nu s-a încărcat. Verifică internetul.';return}map=L.map('map').setView([45.878,22.906],7);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);pin=L.marker([45.878,22.906]).addTo(map).bindPopup('Reper orientativ: Deva / Hunedoara')}
-async function findPlace(){let q=document.getElementById('place').value.trim();if(!q)return;try{let r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q+', Romania'));let d=await r.json();if(!d.length){alert('Localitate negăsită');return}if(!map)initMap();let p=[+d[0].lat,+d[0].lon];map.setView(p,13);if(pin)map.removeLayer(pin);pin=L.marker(p).addTo(map).bindPopup(d[0].display_name).openPopup()}catch(e){alert('Căutarea nu este disponibilă acum')}}
-async function enablePush(){let el=document.getElementById('notif');if(!('Notification'in window)){el.textContent='Browserul nu suportă notificări web.';return}try{let p=await Notification.requestPermission();el.textContent=p==='granted'?'Permisiunea este activă. Apasă „Trimite notificare de test”. Notificările reale automate necesită server push.': 'Permisiunea nu a fost acordată.'}catch(e){el.textContent='Nu am putut cere permisiunea.'}}
-async function testNotification(){let el=document.getElementById('testmsg');if(!('Notification'in window)){el.textContent='Notificări indisponibile în acest browser.';return}if(Notification.permission!=='granted'){el.textContent='Activează mai întâi notificările.';return}try{if(navigator.serviceWorker){let reg=await navigator.serviceWorker.ready;await reg.showNotification('SAFE România — test',{body:'Notificările de test funcționează. Alertele automate oficiale necesită conectarea unui server.',icon:'./icon.svg',badge:'./icon.svg',tag:'safe-test'});}else new Notification('SAFE România — test',{body:'Test notificare'});el.textContent='Notificare de test trimisă.'}catch(e){el.textContent='Nu s-a putut trimite testul. Adaugă aplicația pe ecranul principal și încearcă din nou.'}}
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+</div>
+
+<nav class="bottom-nav" aria-label="Navigare principală"><div class="nav-inner">
+ <button class="nav-item active" data-go="home"><span class="ni">⌂</span>Acasă</button>
+ <button class="nav-item" data-go="mapview"><span class="ni">⌖</span>Hartă</button>
+ <button class="nav-item" data-go="alerts"><span class="ni">◉</span>Alerte</button>
+ <button class="nav-item" data-go="guide"><span class="ni">✚</span>Ghid</button>
+ <button class="nav-item" data-go="settings"><span class="ni">⚙</span>Setări</button>
+</div></nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+ const views=[...document.querySelectorAll('.view')], nav=[...document.querySelectorAll('.nav-item')];
+ let map=null, darkLayer=null, lightLayer=null, activeLayer='dark', userMarker=null;
+ function go(id){views.forEach(v=>v.classList.toggle('active',v.id===id));nav.forEach(n=>n.classList.toggle('active',n.dataset.go===id));if(id==='mapview'){initMap();setTimeout(()=>map&&map.invalidateSize(),120)}window.scrollTo({top:0,behavior:'smooth'})}
+ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+ function initMap(){
+  if(map)return;
+  if(!window.L){document.getElementById('map').innerHTML='<div style="padding:25px;color:#fff">Harta nu s-a putut încărca. Verifică conexiunea la internet.</div>';return}
+  map=L.map('map',{zoomControl:false,preferCanvas:true}).setView([45.9432,24.9668],6);
+  darkLayer=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'});
+  lightLayer=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'});
+  darkLayer.addTo(map);L.control.zoom({position:'bottomright'}).addTo(map);
+ }
+ document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{initMap();if(!map)return;document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('on',x===b));map.removeLayer(activeLayer==='dark'?darkLayer:lightLayer);activeLayer=b.dataset.layer;(activeLayer==='dark'?darkLayer:lightLayer).addTo(map)}));
+ document.getElementById('centerRo').addEventListener('click',()=>{initMap();map&&map.setView([45.9432,24.9668],6)});
+ document.getElementById('centerDeva').addEventListener('click',()=>{initMap();map&&map.setView([45.878,22.914],12)});
+ async function searchPlace(){const q=document.getElementById('placeSearch').value.trim();if(!q)return;initMap();if(!map)return;document.getElementById('mapStatus').textContent='Se caută…';try{const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ro&q='+encodeURIComponent(q);const r=await fetch(url);const d=await r.json();if(!d.length){document.getElementById('mapStatus').textContent='Nu am găsit localitatea';return}const p=d[0];map.setView([+p.lat,+p.lon],13);document.getElementById('mapStatus').textContent=p.display_name.split(',').slice(0,2).join(',')}catch(e){document.getElementById('mapStatus').textContent='Căutarea nu este disponibilă'}}
+ document.getElementById('searchBtn').addEventListener('click',searchPlace);document.getElementById('placeSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchPlace()});
+ document.getElementById('locateBtn').addEventListener('click',()=>{initMap();if(!navigator.geolocation){document.getElementById('mapStatus').textContent='Localizarea nu este disponibilă';return}document.getElementById('mapStatus').textContent='Se caută poziția…';navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;map.setView([lat,lon],15);if(userMarker)map.removeLayer(userMarker);userMarker=L.circleMarker([lat,lon],{radius:8,color:'#fff',weight:3,fillColor:'#58a6ff',fillOpacity:1}).addTo(map).bindPopup('Poziția dispozitivului');document.getElementById('mapStatus').textContent='Poziție afișată pe dispozitiv'},()=>{document.getElementById('mapStatus').textContent='Permisiune refuzată sau poziție indisponibilă'},{enableHighAccuracy:true,timeout:10000})});
+ const ns=document.getElementById('notifState');function refreshNotif(){ns.textContent=('Notification'in window)?'Permisiune: '+Notification.permission:'Browserul nu suportă notificări'}refreshNotif();
+ document.getElementById('testNotif').addEventListener('click',async()=>{if(!('Notification'in window)){alert('Browserul nu suportă notificări.');return}let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();refreshNotif();if(p==='granted')new Notification('SAFE România',{body:'Notificările de test funcționează pe acest dispozitiv.',icon:'./icon.svg'});else alert('Permisiunea pentru notificări nu este activă.')});
+
+ const alertFeed=document.getElementById('alertsFeed');
+ let alertItems=[], alertFilter='all';
+ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function renderAlerts(){
+  const filtered=alertItems.filter(a=>{
+   if(alertFilter==='all')return true;
+   if(alertFilter==='archive')return a.archived===true;
+   return a.category===alertFilter;
+  }).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||'')));
+  document.getElementById('countUrgent').textContent=alertItems.filter(a=>a.category==='ro-alert'&&!a.archived).length;
+  document.getElementById('countSafety').textContent=alertItems.filter(a=>a.category==='security'&&!a.archived).length;
+  document.getElementById('countAll').textContent=alertItems.length;
+  document.getElementById('alertsHeading').textContent=alertFilter==='archive'?'Arhivă':'Informări recente';
+  if(!filtered.length){
+   alertFeed.innerHTML='<div class="alert-empty"><div class="big">◌</div><b>Nu există informări verificate în această categorie</b><p>SAFE România nu afișează alerte inventate sau mesaje neverificate. Consultă și canalele oficiale ale instituțiilor.</p></div>';
+   return;
+  }
+  alertFeed.innerHTML=filtered.map(a=>{
+   const label=({ 'ro-alert':'RO-ALERT','security':'SIGURANȚĂ NAȚIONALĂ','weather':'AVERTIZARE METEO','cyber':'SECURITATE CIBERNETICĂ'})[a.category]||'INFORMARE';
+   const level=a.level==='urgent'?'urgent':a.level==='warning'?'warning':'info';
+   const date=a.publishedAt?new Date(a.publishedAt).toLocaleString('ro-RO',{dateStyle:'medium',timeStyle:'short'}):'Dată indisponibilă';
+   return '<article class="alert-item"><div class="alert-meta"><span class="alert-badge '+level+'">'+esc(label)+'</span><span style="font-size:9px;color:#91a2ba">'+(a.archived?'ARHIVĂ':'ACTIVĂ')+'</span></div><h3>'+esc(a.title)+'</h3><p>'+esc(a.summary)+'</p><div class="alert-foot"><span>'+esc(a.county||'România')+' · '+esc(date)+'</span><span>'+esc(a.issuer||'Sursă oficială')+'</span></div>'+(a.sourceUrl?'<a href="'+esc(a.sourceUrl)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;font-size:10px">Verifică sursa originală ↗</a>':'')+'</article>';
+  }).join('');
+ }
+ async function loadAlerts(){
+  const refresh=document.getElementById('refreshAlerts');refresh.textContent='Se actualizează…';
+  try{
+   const r=await fetch('./alerts.json?ts='+Date.now(),{cache:'no-store'});
+   if(!r.ok)throw new Error('feed unavailable');
+   const data=await r.json();alertItems=Array.isArray(data.alerts)?data.alerts:[];
+   renderAlerts();
+  }catch(e){
+   alertItems=[];renderAlerts();
+   alertFeed.insertAdjacentHTML('beforeend','<p style="font-size:9px;color:#71839b;text-align:center">Registrul local de informări nu a putut fi citit. Verifică fișierul alerts.json din repository.</p>');
+  }finally{refresh.textContent='↻ Actualizează'}
+ }
+ document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{alertFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderAlerts()}));
+ document.getElementById('refreshAlerts').addEventListener('click',loadAlerts);
+ loadAlerts();
+
+ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body></html>
