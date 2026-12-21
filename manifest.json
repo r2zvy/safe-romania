@@ -1,17 +1,1 @@
-{
-  "name": "SAFE România",
-  "short_name": "SAFE România",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#080d16",
-  "theme_color": "#080d16",
-  "description": "Informații publice de siguranță, hartă și ghiduri utile.",
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
-}
+{"name":"SAFE România","short_name":"SAFE RO","start_url":"./","display":"standalone","background_color":"#080e19","theme_color":"#090f1c","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
