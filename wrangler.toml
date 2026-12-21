@@ -1,0 +1,11 @@
+name = "safe-romania-api"
+main = "src.js"
+compatibility_date = "2026-12-21"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "safe-romania-db"
+database_id = "PASTE_DATABASE_ID_HERE"
