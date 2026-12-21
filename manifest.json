@@ -1,1 +1,18 @@
-{"name":"SAFE România","short_name":"SAFE România","description":"Ghiduri practice, pregătire și surse oficiale","start_url":"./","scope":"./","display":"standalone","background_color":"#07111f","theme_color":"#07111f","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "SAFE România",
+  "short_name": "SAFE RO",
+  "description": "Informare și pregătire pentru siguranța populației.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071426",
+  "theme_color": "#071426",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
