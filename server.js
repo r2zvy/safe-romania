@@ -1,0 +1,30 @@
+import express from 'express';import cors from 'cors';import webpush from 'web-push';import Database from 'better-sqlite3';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {parseStringPromise} from 'xml2js';import * as cheerio from 'cheerio';import 'dotenv/config';
+const dir=path.dirname(fileURLToPath(import.meta.url)),app=express(),db=new Database(path.join(dir,'safe-romania.sqlite'));
+app.use(cors({origin:(process.env.FRONTEND_ORIGIN||'').split(',').map(x=>x.trim()).filter(Boolean)}));app.use(express.json({limit:'256kb'}));db.pragma('journal_mode=WAL');
+db.exec(`CREATE TABLE IF NOT EXISTS updates(id TEXT PRIMARY KEY,title TEXT,summary TEXT,url TEXT,sourceId TEXT,sourceName TEXT,category TEXT,publishedAt TEXT,createdAt TEXT,countyCodes TEXT);CREATE TABLE IF NOT EXISTS subscriptions(endpoint TEXT PRIMARY KEY,subscription TEXT,prefs TEXT,createdAt TEXT);CREATE TABLE IF NOT EXISTS source_state(sourceId TEXT PRIMARY KEY,lastChecked TEXT,lastError TEXT);`);
+const sources=JSON.parse(fs.readFileSync(path.join(dir,'sources.json'))).sources, counties=['AB','AR','AG','BC','BH','BN','BR','BT','BV','B','BZ','CL','CS','CJ','CT','CV','DB','DJ','GL','GR','GJ','HR','HD','IL','IS','IF','MM','MH','MS','NT','OT','PH','SM','SJ','SB','SV','TR','TM','TL','VS','VL','VN'];
+const ready=!!(process.env.VAPID_PUBLIC_KEY&&process.env.VAPID_PRIVATE_KEY);if(ready)webpush.setVapidDetails(process.env.VAPID_SUBJECT||'mailto:admin@example.com',process.env.VAPID_PUBLIC_KEY,process.env.VAPID_PRIVATE_KEY);
+const add=db.prepare('INSERT OR IGNORE INTO updates VALUES(@id,@title,@summary,@url,@sourceId,@sourceName,@category,@publishedAt,@createdAt,@countyCodes)');
+const state=db.prepare('INSERT INTO source_state VALUES(?,?,?) ON CONFLICT(sourceId) DO UPDATE SET lastChecked=excluded.lastChecked,lastError=excluded.lastError');
+const clean=x=>String(x||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,1200),id=x=>Buffer.from(x).toString('base64url').slice(0,64);
+async function get(url){const r=await fetch(url,{headers:{'User-Agent':'SAFE-Romania public-information service'},signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status);return r.text()}
+async function pollSource(s){
+ let items=[];
+ if(s.type==='cap'){
+  const xml=await get(s.url),p=await parseStringPromise(xml,{explicitArray:false,mergeAttrs:true}),entries=p.feed?.entry||[],arr=Array.isArray(entries)?entries:[entries];
+  for(const e of arr){const inf=e.content?.['cap:alert']||e, title=clean(inf.headline||inf.event||e.title||'Avertizare ANM'),summary=clean(inf.description||e.summary||''),url=typeof e.link==='string'?e.link:(e.link?.href||s.url),dt=e.updated||new Date().toISOString();
+   items.push({id:id(s.id+'|'+(e.id||title+dt)),title,summary,url:url.startsWith('http')?url:s.url,sourceId:s.id,sourceName:s.name,category:'urgent',publishedAt:new Date(dt).toISOString(),createdAt:new Date().toISOString(),countyCodes:JSON.stringify(counties)});
+  }
+ } else if(s.type==='mapn'){
+  const $=cheerio.load(await get(s.url));$('a[href]').each((_,a)=>{const title=clean($(a).text()),href=$(a).attr('href')||'';if(title.length<18||!/(comunicat|informare|precizare|tentativ|securit)/i.test(title+' '+href))return;const url=new URL(href,s.url).href;if(!url.startsWith('https://www.mapn.ro/'))return;items.push({id:id(s.id+'|'+url),title,summary:'Comunicat publicat pe site-ul oficial MApN. Deschide sursa pentru textul integral.',url,sourceId:s.id,sourceName:s.name,category:'security',publishedAt:new Date().toISOString(),createdAt:new Date().toISOString(),countyCodes:JSON.stringify(counties)})});
+ }
+ for(const item of items.slice(0,50)){const result=add.run(item);if(result.changes)await push(item)}
+}
+async function push(item){if(!ready)return;for(const row of db.prepare('SELECT * FROM subscriptions').all()){try{const p=JSON.parse(row.prefs||'{}');if(!(p.categories||['urgent','security','news']).includes(item.category))continue;await webpush.sendNotification(JSON.parse(row.subscription),JSON.stringify({id:item.id,title:item.title,body:item.summary||item.sourceName,url:item.url,category:item.category}))}catch(e){if([404,410].includes(e.statusCode))db.prepare('DELETE FROM subscriptions WHERE endpoint=?').run(row.endpoint)}}}
+async function poll(){for(const s of sources.filter(x=>x.enabled)){try{await pollSource(s);state.run(s.id,new Date().toISOString(),null)}catch(e){state.run(s.id,new Date().toISOString(),String(e.message).slice(0,500));console.error(s.id,e.message)}}}
+app.get('/health',(q,r)=>r.json({ok:true,pushConfigured:ready,activeSources:sources.filter(x=>x.enabled).length}));
+app.get('/api/push/public-key',(q,r)=>ready?r.json({publicKey:process.env.VAPID_PUBLIC_KEY}):r.status(503).json({error:'Push keys not configured'}));
+app.post('/api/subscriptions',(q,r)=>{if(!ready)return r.status(503).json({error:'Push not configured'});const {subscription,prefs}=q.body||{};if(!subscription?.endpoint)return r.status(400).json({error:'Invalid subscription'});db.prepare('INSERT INTO subscriptions VALUES(?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET subscription=excluded.subscription,prefs=excluded.prefs').run(subscription.endpoint,JSON.stringify(subscription),JSON.stringify(prefs||{}),new Date().toISOString());r.json({ok:true})});
+app.get('/api/updates',(q,r)=>{const n=Math.min(100,Math.max(1,Number(q.query.limit)||30));const rows=db.prepare('SELECT * FROM updates ORDER BY COALESCE(publishedAt,createdAt) DESC LIMIT ?').all(n).map(x=>({...x,countyCodes:JSON.parse(x.countyCodes||'[]'),categoryLabel:x.category==='urgent'?'Avertizare meteo':x.category==='security'?'Siguranță națională':'Știre'}));r.json({generatedAt:new Date().toISOString(),items:rows})});
+app.get('/api/status/sources',(q,r)=>r.json(db.prepare('SELECT * FROM source_state').all()));
+const port=Number(process.env.PORT)||8080;app.listen(port,()=>{console.log('SAFE România API on '+port);poll();setInterval(poll,Math.max(1,Number(process.env.POLL_INTERVAL_MINUTES)||5)*60000)});

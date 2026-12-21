@@ -1,0 +1,21 @@
+{
+  "sources": [
+    {
+      "id": "anm-cap",
+      "name": "Administrația Națională de Meteorologie",
+      "type": "cap",
+      "url": "https://opendata.geo.meteoromania.ro/data/warnings/cap/feed.xml",
+      "category": "urgent",
+      "enabled": true
+    },
+    {
+      "id": "mapn-news",
+      "name": "Ministerul Apărării Naționale",
+      "type": "mapn",
+      "url": "https://www.mapn.ro/cpresa/index.php",
+      "category": "security",
+      "enabled": true
+    }
+  ],
+  "note": "DSU, IGSU și DNSC sunt afișate ca surse oficiale, dar nu au colectoare automate activate în acest pachet fără feed-uri publice stabile verificate."
+}
